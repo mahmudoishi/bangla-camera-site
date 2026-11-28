@@ -4,60 +4,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ছবি পাঠান</title>
+<title>একটি সুন্দর মুহূর্ত</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: Arial, sans-serif;
-  background: #f1f4f8;
+  margin: 0;
+  min-height: 100vh;
+  padding: 35px 15px;
+  font-family: Georgia, "Noto Serif Bengali", serif;
   text-align: center;
-  padding: 25px 15px;
+  color: #344a35;
+  background:
+    linear-gradient(rgba(255,250,238,.48), rgba(255,250,238,.48)),
+    url("file_0000000081c08211b68187d00bb51336.png");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
+
 .container {
-  background: white;
-  padding: 22px;
-  border-radius: 15px;
-  max-width: 420px;
-  margin: auto;
+  max-width: 440px;
+  margin: 20px auto;
+  padding: 30px 22px;
+  background: rgba(255, 251, 240, .92);
+  border: 1px solid #c8b994;
+  border-radius: 5px;
+  box-shadow: 0 8px 30px rgba(70, 60, 40, .13);
 }
+
+h2 {
+  font-size: 25px;
+  line-height: 1.7;
+  font-weight: normal;
+  margin: 5px 0 15px;
+}
+
+.intro {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #59634c;
+}
+
 button {
-  padding: 13px 18px;
-  margin: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: #1769aa;
+  padding: 13px 20px;
+  margin: 9px 4px;
+  border: 1px solid #526b4c;
+  border-radius: 3px;
+  background: #526b4c;
   color: white;
-  font-size: 16px;
+  font-size: 15px;
+  cursor: pointer;
+  font-family: inherit;
 }
-video, canvas, img {
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+video, canvas, #preview {
   width: 100%;
-  border-radius: 10px;
-  margin-top: 12px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+.consent {
+  margin: 18px 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+#status {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.credit {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid #c8b994;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  line-height: 2;
+  color: #69735d;
+}
+
+.credit strong {
+  font-size: 13px;
+  color: #344a35;
 }
 </style>
 </head>
+
 <body>
 <div class="container">
-<h2>📷 ছবি পাঠানোর ওয়েবসাইট</h2>
-<p>ক্যামেরা চালু করতে অনুমতি দিন।</p>
+
+<h2>চলুন, একটি সুন্দর মুহূর্তকে ছবির ফ্রেমে বন্দি করে রাখি।</h2>
+
+<p class="intro">
+আপনার প্রিয় মুহূর্তটিকে একটি ছবিতে ধরে রাখুন।
+</p>
 
 <button id="start">ক্যামেরা চালু করুন</button>
 
 <video id="video" autoplay playsinline hidden></video>
 <canvas id="canvas" hidden></canvas>
-<img id="preview" hidden>
+<img id="preview" hidden alt="আপনার তোলা ছবির প্রিভিউ">
 
 <br>
+
 <button id="capture" disabled>ছবি তুলুন</button>
 
-<p>
+<div class="consent">
 <label>
 <input type="checkbox" id="agree">
-আমি ছবিটি Telegram-এ পাঠাতে সম্মত।
+আমি সম্মতি দিচ্ছি যে, আমার তোলা ছবিটি ওয়েবসাইটের পরিচালকের কাছে Telegram-এর মাধ্যমে পাঠানো হবে।
 </label>
-</p>
+</div>
 
-<button id="send" disabled>Telegram-এ পাঠান</button>
+<button id="send" disabled>ছবি পাঠান</button>
+
 <p id="status"></p>
+
+<div class="credit">
+DESIGNED &amp; CREATED BY<br>
+<strong>HASAN MAHMUD CAJIM</strong><br>
+পরিকল্পনা, নকশা ও ওয়েবপেজ নির্মাণ<br>
+© 2026 · সর্বস্বত্ব সংরক্ষিত
+</div>
+
 </div>
 
 <script>
@@ -74,62 +154,73 @@ let stream;
 let photo;
 
 start.onclick = async () => {
- try {
-  stream = await navigator.mediaDevices.getUserMedia({
-   video: true,
-   audio: false
-  });
-  video.srcObject = stream;
-  video.hidden = false;
-  capture.disabled = false;
-  status.textContent = "ক্যামেরা চালু হয়েছে।";
- } catch(e) {
-  status.textContent = "ক্যামেরার অনুমতি পাওয়া যায়নি।";
- }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false
+    });
+
+    video.srcObject = stream;
+    video.hidden = false;
+    capture.disabled = false;
+    status.textContent = "ক্যামেরা চালু হয়েছে।";
+  } catch (e) {
+    status.textContent = "ক্যামেরার অনুমতি পাওয়া যায়নি।";
+  }
 };
 
 capture.onclick = () => {
- canvas.width = video.videoWidth;
- canvas.height = video.videoHeight;
- canvas.getContext("2d").drawImage(video,0,0);
- canvas.toBlob(blob => {
-  photo = blob;
-  preview.src = URL.createObjectURL(blob);
-  preview.hidden = false;
-  send.disabled = !agree.checked;
- }, "image/jpeg", 0.9);
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext("2d").drawImage(video, 0, 0);
+
+  canvas.toBlob(blob => {
+    if (!blob) {
+      status.textContent = "ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।";
+      return;
+    }
+
+    photo = blob;
+    preview.src = URL.createObjectURL(blob);
+    preview.hidden = false;
+    send.disabled = !agree.checked;
+    status.textContent = "ছবি তোলা হয়েছে। পাঠানোর আগে ছবিটি দেখে নিন।";
+  }, "image/jpeg", 0.9);
 };
 
 agree.onchange = () => {
- send.disabled = !(agree.checked && photo);
+  send.disabled = !(agree.checked && photo);
 };
 
 send.onclick = async () => {
- if (!photo || !agree.checked) return;
+  if (!photo || !agree.checked) return;
 
- send.disabled = true;
- status.textContent = "ছবি পাঠানো হচ্ছে...";
+  send.disabled = true;
+  status.textContent = "ছবি পাঠানো হচ্ছে...";
 
- try {
-  const data = new FormData();
-  data.append("photo", photo, "photo.jpg");
+  try {
+    const data = new FormData();
+    data.append("photo", photo, "photo.jpg");
 
-  const response = await fetch("/send-photo", {
-   method: "POST",
-   body: data
-  });
+    const response = await fetch("/send-photo", {
+      method: "POST",
+      body: data
+    });
 
-  if (!response.ok) throw new Error();
+    if (!response.ok) throw new Error();
 
-  status.textContent = "ছবি Telegram-এ পাঠানো হয়েছে!";
- } catch(e) {
-  status.textContent = "পাঠানো যায়নি। সার্ভার পরীক্ষা করুন।";
-  send.disabled = false;
- }
+    status.textContent = "আপনার ছবিটি সফলভাবে পাঠানো হয়েছে। ধন্যবাদ! ❤️";
+  } catch (e) {
+    status.textContent = "ছবি পাঠানো যায়নি। আবার চেষ্টা করুন।";
+    send.disabled = false;
+  }
 };
 
 window.onpagehide = () => {
- if(stream) stream.getTracks().forEach(t => t.stop());
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
 };
 </script>
 </body>
