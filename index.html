@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ছবি পাঠান</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  text-align: center;
+  padding: 25px 15px;
+}
+.container {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  max-width: 420px;
+  margin: auto;
+}
+button {
+  padding: 13px 18px;
+  margin: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #1769aa;
+  color: white;
+  font-size: 16px;
+}
+video, canvas, img {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📷 ছবি পাঠানোর ওয়েবসাইট</h2>
+<p>ক্যামেরা চালু করতে অনুমতি দিন।</p>
+
+<button id="start">ক্যামেরা চালু করুন</button>
+
+<video id="video" autoplay playsinline hidden></video>
+<canvas id="canvas" hidden></canvas>
+<img id="preview" hidden>
+
+<br>
+<button id="capture" disabled>ছবি তুলুন</button>
+
+<p>
+<label>
+<input type="checkbox" id="agree">
+আমি ছবিটি Telegram-এ পাঠাতে সম্মত।
+</label>
+</p>
+
+<button id="send" disabled>Telegram-এ পাঠান</button>
+<p id="status"></p>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const preview = document.getElementById("preview");
+const start = document.getElementById("start");
+const capture = document.getElementById("capture");
+const send = document.getElementById("send");
+const agree = document.getElementById("agree");
+const status = document.getElementById("status");
+
+let stream;
+let photo;
+
+start.onclick = async () => {
+ try {
+  stream = await navigator.mediaDevices.getUserMedia({
+   video: true,
+   audio: false
+  });
+  video.srcObject = stream;
+  video.hidden = false;
+  capture.disabled = false;
+  status.textContent = "ক্যামেরা চালু হয়েছে।";
+ } catch(e) {
+  status.textContent = "ক্যামেরার অনুমতি পাওয়া যায়নি।";
+ }
+};
+
+capture.onclick = () => {
+ canvas.width = video.videoWidth;
+ canvas.height = video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0);
+ canvas.toBlob(blob => {
+  photo = blob;
+  preview.src = URL.createObjectURL(blob);
+  preview.hidden = false;
+  send.disabled = !agree.checked;
+ }, "image/jpeg", 0.9);
+};
+
+agree.onchange = () => {
+ send.disabled = !(agree.checked && photo);
+};
+
+send.onclick = async () => {
+ if (!photo || !agree.checked) return;
+
+ send.disabled = true;
+ status.textContent = "ছবি পাঠানো হচ্ছে...";
+
+ try {
+  const data = new FormData();
+  data.append("photo", photo, "photo.jpg");
+
+  const response = await fetch("/send-photo", {
+   method: "POST",
+   body: data
+  });
+
+  if (!response.ok) throw new Error();
+
+  status.textContent = "ছবি Telegram-এ পাঠানো হয়েছে!";
+ } catch(e) {
+  status.textContent = "পাঠানো যায়নি। সার্ভার পরীক্ষা করুন।";
+  send.disabled = false;
+ }
+};
+
+window.onpagehide = () => {
+ if(stream) stream.getTracks().forEach(t => t.stop());
+};
+</script>
+</body>
+</html>
